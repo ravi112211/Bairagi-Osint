@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>Bairagi OSINT — Number Insight</title>
+<style>
+:root{--bg:#080d1b;--panel:#111a2d;--line:#263653;--text:#edf3ff;--muted:#91a2bd;--cyan:#63e6e2;--blue:#8da7ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(850px 480px at 85% -5%,#1b315b 0%,transparent 60%),radial-gradient(700px 500px at -10% 30%,#102b3c 0%,transparent 55%),var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);padding:24px}
+.wrap{width:min(920px,100%);margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.brand{display:flex;gap:11px;align-items:center;font-weight:800;letter-spacing:.5px}.logo{height:43px;width:43px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#081322;font-size:22px}.pill{border:1px solid #63e6e244;background:#63e6e20d;color:var(--cyan);font-size:11px;padding:7px 10px;border-radius:99px;letter-spacing:.7px}
+h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.5px;line-height:1.1;margin:0 0 12px}.hero p{color:var(--muted);font-size:14px;line-height:1.7;max-width:650px;margin:0 0 27px}.card{background:linear-gradient(155deg,#14213aee,#0d1527f5);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,36px);box-shadow:0 24px 70px #0006}.label{display:block;color:#c6d3e8;font-size:12px;font-weight:700;margin:0 0 9px;letter-spacing:.3px}.fieldrow{display:flex;gap:10px}.field{flex:1;display:flex;align-items:center;gap:10px;background:#080f20;border:1px solid #2a3b59;border-radius:12px;padding:0 14px;min-width:0}.field span{color:var(--muted)}input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:16px;padding:16px 0}button{border:0;border-radius:12px;padding:0 22px;font-size:14px;font-weight:800;color:#071321;background:linear-gradient(135deg,var(--cyan),var(--blue));cursor:pointer}.button:disabled,button:disabled{opacity:.6;cursor:wait}.consent{display:flex;align-items:flex-start;gap:9px;margin-top:17px;color:var(--muted);font-size:12px;line-height:1.5}.consent input{width:16px;height:16px;margin:1px 0;accent-color:var(--cyan);flex:none}.status{display:none;margin-top:20px;padding:13px 15px;border-radius:11px;background:#0a1325;border:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.55}.status.show{display:block}.status strong{color:var(--text)}.results{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.tile{background:#0a1222;border:1px solid var(--line);border-radius:13px;padding:15px}.tile small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}.tile b{font-size:14px;overflow-wrap:anywhere}.note{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px;line-height:1.65}.note strong{color:#dce8fb}footer{text-align:center;color:#647590;font-size:11px;margin-top:18px}
+@media(max-width:600px){body{padding:16px}.top{margin-bottom:25px}.pill{display:none}.fieldrow{flex-direction:column}.fieldrow button{padding:15px}.results{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand"><div class="logo">⌕</div><span>BAIRAGI OSINT</span></div><span class="pill">NUMBER INSIGHT CONSOLE</span></header>
+<section class="hero"><h1>Number insight.<br><span style="color:var(--cyan)">Simple and focused.</span></h1><p>Enter a phone number to use an authorized lookup service. Only check your own number or a number you have permission to check.</p></section>
+<section class="card">
+<label class="label" for="phone">PHONE NUMBER</label>
+<div class="fieldrow"><div class="field"><span>＋91</span><input id="phone" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number" autocomplete="off"></div><button id="lookup">Check number ↗</button></div>
+<label class="consent"><input type="checkbox" id="permission"><span>I confirm this is my number or I have the number holder’s permission.</span></label>
+<div class="status show" id="status"><strong>Ready.</strong> Enter a number and confirm permission to continue.</div>
+<div class="results" id="results" hidden><div class="tile"><small>Lookup status</small><b id="rStatus">—</b></div><div class="tile"><small>Number</small><b id="rNumber">—</b></div><div class="tile"><small>Provider response</small><b id="rResponse">—</b></div></div>
+<div class="note"><strong>Integration note:</strong> This page does not contain an API key and does not make a live lookup yet. To enable live results, connect a backend endpoint such as <code>/api/number-info</code>; keep the provider key on the server, not in this public HTML file.</div>
+</section>
+<footer>BAIRAGI OSINT · Authorized use only</footer>
+</main>
+<script>
+const phone=document.getElementById('phone'),permission=document.getElementById('permission'),statusBox=document.getElementById('status'),results=document.getElementById('results');
+document.getElementById('lookup').addEventListener('click',async()=>{
+ const value=phone.value.replace(/\D/g,'');
+ if(!/^[6-9]\d{9}$/.test(value)){statusBox.innerHTML='<strong>Invalid number.</strong> Enter a valid 10-digit Indian mobile number.';results.hidden=true;return;}
+ if(!permission.checked){statusBox.innerHTML='<strong>Permission required.</strong> Confirm that you are authorized to check this number.';results.hidden=true;return;}
+ statusBox.innerHTML='<strong>Demo mode.</strong> The interface is ready, but live lookup is not connected. Add a secure backend to retrieve authorized provider data.';
+ results.hidden=false;document.getElementById('rStatus').textContent='Not connected';document.getElementById('rNumber').textContent='+91 '+value;document.getElementById('rResponse').textContent='Backend required';
+});
+phone.addEventListener('input',()=>phone.value=phone.value.replace(/\D/g,'').slice(0,10));
+</script>
+</body>
+</html>
